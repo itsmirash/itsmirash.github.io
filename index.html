@@ -922,12 +922,12 @@ body.m-code{cursor:crosshair}
   background: radial-gradient(ellipse at 50% 50%, rgba(255,255,255,.09), transparent 70%); }
 .light .lap .shd { background: radial-gradient(ellipse at 50% 50%, rgba(0,0,0,.28), transparent 70%); }
 /* desktop: base fits its column, so the gap is real empty space */
-@media (min-width: 901px) {
-  .desk { gap: clamp(40px, 4.5vw, 72px); max-width: 1180px; }
-  .lap .lid { width: 80%; }
-  .lap .hinge { width: 27%; }
-  .lap .deck { width: 100%; }
-}
+/* base fits its column at every width, so the gap is real empty space */
+.lap .lid { width: 80%; }
+.lap .hinge { width: 27%; }
+.lap .deck { width: 100%; }
+@media (min-width: 901px) { .desk { gap: clamp(40px, 4.5vw, 72px); max-width: 1180px; } }
+@media (max-width: 900px) { .desk { gap: 48px; } }
 #services.band { padding-bottom: clamp(48px, 6vw, 80px); }
 #about.band { padding-top: clamp(56px, 7vw, 96px); }
 @media (max-width: 900px) { .desk { padding: 0 120px 96px 120px; } .scene { padding-bottom: 24px; } }
