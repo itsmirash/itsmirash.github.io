@@ -910,14 +910,24 @@ body.m-code{cursor:crosshair}
 
 /* ===== Laptop scene: floating look (no table/plant) ===== */
 .desk .tabletop, .desk .tableedge, .desk .mug, .desk .plant { display: none; }
-.desk { padding: 0 0 96px; gap: clamp(28px, 4vw, 64px); max-width: 1120px; margin-inline: auto; }
 .desk-wrap { padding-bottom: 0; }
+.desk { padding: 0 0 96px; gap: clamp(28px, 4vw, 64px); max-width: 1120px; margin-inline: auto; }
 .lap .nm { top: calc(100% + 36px); }
 .lap .go { top: calc(100% + 62px); }
 .lap { transition: transform .35s cubic-bezier(.2,.7,.2,1); }
-.lap .lid, .lap .deck { filter: drop-shadow(0 18px 18px rgba(0,0,0,.22)) drop-shadow(0 3px 5px rgba(0,0,0,.14)); }
-.lap .shd { left: -6%; right: -6%; bottom: -18px; height: 22px; background: radial-gradient(ellipse at 50% 50%, rgba(0,0,0,.28), transparent 70%); filter: blur(2px); }
 .lap:hover { transform: translateY(-8px); }
+.lap .lid, .lap .deck { filter: drop-shadow(0 18px 18px rgba(0,0,0,.35)) drop-shadow(0 3px 5px rgba(0,0,0,.2)); }
+/* soft floor glow on dark theme, soft shadow on light theme */
+.lap .shd { left: 4%; right: 4%; bottom: -20px; height: 26px; filter: blur(4px);
+  background: radial-gradient(ellipse at 50% 50%, rgba(255,255,255,.09), transparent 70%); }
+.light .lap .shd { background: radial-gradient(ellipse at 50% 50%, rgba(0,0,0,.28), transparent 70%); }
+/* desktop: base fits its column, so the gap is real empty space */
+@media (min-width: 901px) {
+  .desk { gap: clamp(40px, 4.5vw, 72px); max-width: 1180px; }
+  .lap .lid { width: 80%; }
+  .lap .hinge { width: 27%; }
+  .lap .deck { width: 100%; }
+}
 #services.band { padding-bottom: clamp(48px, 6vw, 80px); }
 #about.band { padding-top: clamp(56px, 7vw, 96px); }
 @media (max-width: 900px) { .desk { padding: 0 120px 96px 120px; } .scene { padding-bottom: 24px; } }
