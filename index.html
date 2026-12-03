@@ -470,7 +470,7 @@ body.light{--bg:#f2f1ec;--panel:#ffffff;--panel2:#f7f6f2;--line:#dcdad3;--ink:#1
  .cord{--ch:150px}
 }
 @media(max-width:600px){.dw .plate{font-size:8.5px;padding:5px 6px;white-space:normal;width:80%;text-align:center}.cal .pg{font-size:clamp(26px,8.4vw,40px);padding:24px 22px 18px}.cord .tip{display:none}}
-@media (prefers-reduced-motion:reduce){.js .type .wd{opacity:1;filter:none;transform:none}.tent{opacity:1;filter:none}}
+
 
 
 /* ===== v5 ===== */
@@ -667,7 +667,7 @@ nav.hide{transform:none}
  .sk[data-used]::after{display:none}
  .year{font-size:56px}
 }
-@media (prefers-reduced-motion:reduce){.portal .pfx{opacity:1;transform:none;filter:none}.srow{animation:none;flex-wrap:wrap;width:auto}}
+
 
 
 /* v6 doors */
@@ -791,13 +791,25 @@ nav.hide{transform:none}
 .lap .pad{position:absolute;left:41%;right:41%;top:56%;height:26%;border-radius:2px;background:linear-gradient(#c9cbc7,#b3b5b1);box-shadow:inset 0 0 0 1px rgba(0,0,0,.12)}
 .lap .shd{position:absolute;left:-14%;right:-14%;bottom:-12px;height:24px;background:radial-gradient(ellipse at 50% 40%,rgba(0,0,0,.6),transparent 70%);z-index:-1}
 .lap .glow{position:absolute;left:0;right:0;bottom:-16px;height:46px;background:radial-gradient(ellipse at 50% 0,color-mix(in srgb,var(--dc) 40%,transparent),transparent 70%);filter:blur(8px);opacity:.55;z-index:-1;transition:opacity .5s}
-.lap:hover .lid,.lap:focus-visible .lid{transform:rotateX(2deg) translateY(-4px)}
-.lap:hover .scrn{filter:brightness(1.18)}
-.lap:hover .glow{opacity:.9}
+.lap.auto .lid,.lap:hover .lid,.lap:focus-visible .lid{transform:rotateX(2deg) translateY(-4px)}
+.lap.auto .scrn,.lap:hover .scrn{filter:brightness(1.18)}
+.lap.auto .glow,.lap:hover .glow{opacity:.9}
 .lap:focus-visible{outline:none}.lap:focus-visible .bezel{outline:2px solid var(--acc);outline-offset:5px}
 .lap .nm{position:absolute;top:calc(100% + 78px);left:0;right:0;text-align:center;font-family:var(--disp);font-stretch:72%;font-weight:800;font-size:clamp(15px,1.7vw,23px);text-transform:uppercase;line-height:1;white-space:nowrap}
 .lap .go{position:absolute;top:calc(100% + 104px);left:0;right:0;text-align:center;font:600 12px var(--mono);color:var(--mute)}
-.lap:hover .go{color:var(--acc)}
+.lap.auto .go,.lap:hover .go{color:var(--acc)}
+.lap .opn{position:absolute;right:7px;bottom:7px;z-index:3;display:flex;align-items:center;gap:5px;font:700 10px/1 var(--mono);background:var(--acc);color:#0c0d10;padding:5px 8px 5px 7px;border-radius:5px;animation:opn 2.2s ease-out infinite}
+.lap .opn::before{content:"";width:0;height:0;border-left:6px solid currentColor;border-top:4px solid transparent;border-bottom:4px solid transparent}
+@keyframes opn{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--acc) 70%,transparent)}70%,100%{box-shadow:0 0 0 9px transparent}}
+.ghost{position:absolute;left:0;top:0;z-index:30;pointer-events:none;opacity:0;transition:transform .95s cubic-bezier(.65,0,.35,1),opacity .35s;will-change:transform}
+.ghost.on{opacity:1}
+.ghost svg{display:block;width:26px;height:26px;filter:drop-shadow(0 4px 6px rgba(0,0,0,.5));transition:transform .15s}
+.ghost.tap svg{animation:gtap .5s}
+@keyframes gtap{40%{transform:scale(.8)}}
+.ghost .rp{position:absolute;left:-12px;top:-12px;width:28px;height:28px;border:2px solid var(--acc);border-radius:50%;opacity:0}
+.ghost.tap .rp{animation:rpl .7s ease-out}
+@keyframes rpl{0%{opacity:1;transform:scale(.3)}100%{opacity:0;transform:scale(2.2)}}
+.ghost .tag{position:absolute;left:24px;top:24px;font:600 11px/1 var(--mono);background:#0c0d10;color:var(--acc);border:1px solid color-mix(in srgb,var(--acc) 60%,transparent);padding:5px 8px;border-radius:6px;white-space:nowrap}
 .desk .mug{position:absolute;left:34px;bottom:56px;width:78px;z-index:2;pointer-events:none}
 .desk .plant{position:absolute;right:0;bottom:-113px;width:150px;z-index:3;pointer-events:none}
 .mug .stm path{animation:stm 3.2s ease-in-out infinite;filter:blur(1.4px)}
@@ -894,13 +906,7 @@ body.m-code{cursor:crosshair}
  .hint{display:none}
 }
 @media(max-width:420px){.logo span.l2{display:none}.status .loc{display:none}}
-@media (prefers-reduced-motion:reduce){
- html{scroll-behavior:auto}
- *,*::before,*::after{animation:none!important;transition:none!important}
- .js .rv,.js .type .ch,.suite,.summary,.cterm .tl,.term .tl{opacity:1!important;transform:none!important}
- .skel{display:none}
- .js .statement .w{opacity:1}
-}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
@@ -1160,7 +1166,7 @@ body.m-code{cursor:crosshair}
 {
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const chips=a=>'<ul class="chips">'+a.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul>';
-const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const reduce=false,calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $=s=>document.querySelector(s);
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 
@@ -1431,7 +1437,7 @@ const MS=[
  '<div class="ms tr"><div class="q st1">$ npx playwright test</div><div class="r st2"><i>✓</i>home loads<span>0.8s</span></div><div class="r st3"><i>✓</i>login flow<span>1.2s</span></div><div class="r st4"><i>✓</i>language switch<span>0.9s</span></div><div class="r st5"><i>✓</i>contact form<span>1.1s</span></div><div class="sum st6">4 passed · 0 failed</div></div>'
 ];
 const doorsEl=$('#doors'),portal=$('#portal'),pbody=$('#pbody');let openIdx=-1,portalBusy=false;
-doorsEl.insertAdjacentHTML('beforeend',services.map((d,i)=>'<button type="button" class="lap" style="--dc:'+(d.c==='#2b2d33'?'#8e949d':d.c)+'" aria-expanded="false" aria-controls="portal" data-i="'+i+'" aria-label="Open '+esc(d.n)+'"><span class="lid"><span class="bezel"><span class="cam"></span><span class="scrn">'+MS[i]+'</span></span></span><span class="hinge"></span><span class="deck"><span class="keys"></span><span class="pad"></span></span><span class="shd"></span><span class="glow"></span><span class="nm">'+esc(d.n)+'</span><span class="go">click the screen →</span></button>').join(''));
+doorsEl.insertAdjacentHTML('beforeend',services.map((d,i)=>'<button type="button" class="lap" style="--dc:'+(d.c==='#2b2d33'?'#8e949d':d.c)+'" aria-expanded="false" aria-controls="portal" data-i="'+i+'" aria-label="Open '+esc(d.n)+'"><span class="lid"><span class="bezel"><span class="cam"></span><span class="scrn">'+MS[i]+'<span class="opn" aria-hidden="true">open</span></span></span></span><span class="hinge"></span><span class="deck"><span class="keys"></span><span class="pad"></span></span><span class="shd"></span><span class="glow"></span><span class="nm">'+esc(d.n)+'</span><span class="go">'+(matchMedia('(pointer:coarse)').matches?'tap the screen →':'click the screen →')+'</span></button>').join(''));
 /* realistic mug + trailing plant (SVG) */
 const MUG='<svg class="mug" viewBox="0 0 92 112" aria-hidden="true"><defs><linearGradient id="mgB" x1="0" x2="1"><stop offset="0" stop-color="#b9b4aa"/><stop offset=".22" stop-color="#f6f3ec"/><stop offset=".42" stop-color="#ffffff"/><stop offset=".75" stop-color="#e2ddd3"/><stop offset="1" stop-color="#9e998f"/></linearGradient><linearGradient id="mgH" x1="0" x2="1"><stop offset="0" stop-color="#e9e5dc"/><stop offset="1" stop-color="#a39e94"/></linearGradient><radialGradient id="mgC" cx=".5" cy=".45" r=".6"><stop offset="0" stop-color="#9a6a3f"/><stop offset=".55" stop-color="#5a3519"/><stop offset="1" stop-color="#2e190b"/></radialGradient></defs>'
  +'<g class="stm" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="3.2" stroke-linecap="round"><path d="M30 40 C 24 30, 36 24, 30 12"/><path d="M44 38 C 38 26, 52 20, 44 6"/><path d="M58 40 C 52 30, 64 22, 58 12"/></g>'
@@ -1462,7 +1468,24 @@ function plantSVG(){let seed=7;const rnd=()=>(seed=(seed*9301+49297)%233280)/233
   +'<path d="M62 80 L68 132" stroke="rgba(255,255,255,.12)" stroke-width="3" stroke-linecap="round"/>'
   +crown+out+'</svg>'}
 doorsEl.insertAdjacentHTML('beforeend',MUG+plantSVG());
-new IntersectionObserver(es=>doorsEl.classList.toggle('play',es[0].isIntersecting),{threshold:.2}).observe(doorsEl);
+/* ghost cursor: an automated "test runner" pointer that demos clicking the screens */
+const ghost=document.createElement('span');ghost.className='ghost';ghost.setAttribute('aria-hidden','true');
+ghost.innerHTML='<svg viewBox="0 0 24 24"><path d="M5 2.5 L5 19.5 L9.3 15.4 L12.3 21.8 L15.1 20.5 L12.2 14.2 L18 14.2 Z" fill="#fff" stroke="#0c0d10" stroke-width="1.4" stroke-linejoin="round"/></svg><i class="rp"></i><b class="tag"></b>';
+doorsEl.appendChild(ghost);
+const laps=[...doorsEl.querySelectorAll('.lap')],mqMob=matchMedia('(max-width:900px)');let gStop=false,gRun=false;
+function pickLap(k){if(!mqMob.matches)return laps[k%laps.length];const c=$('#scene').getBoundingClientRect(),mid=c.left+c.width/2;let best=laps[0],bd=1e9;
+ laps.forEach(l=>{const r=l.getBoundingClientRect(),d=Math.abs(r.left+r.width/2-mid);if(d<bd){bd=d;best=l}});return best}
+async function ghostLoop(){if(gRun||gStop)return;gRun=true;let k=0;
+ while(!gStop&&doorsEl.classList.contains('play')&&openIdx<0){const l=pickLap(k++),r=l.querySelector('.scrn').getBoundingClientRect(),d=doorsEl.getBoundingClientRect();
+  const mob=mqMob.matches,x=r.left-d.left+r.width*(mob?.42:.5),y=r.top-d.top+r.height*.52;
+  ghost.querySelector('.tag').textContent=mob?'tap to open':"click('"+services[+l.dataset.i].n.split(/[ &]/)[0].toLowerCase()+"')";
+  ghost.classList.add('on');ghost.style.transform='translate('+x+'px,'+y+'px)';
+  await wait(1000);if(gStop)break;l.classList.add('auto');await wait(450);
+  ghost.classList.remove('tap');void ghost.offsetWidth;ghost.classList.add('tap');await wait(1000);l.classList.remove('auto');await wait(mob?1400:250)}
+ ghost.classList.remove('on');laps.forEach(l=>l.classList.remove('auto'));gRun=false}
+function stopGhost(){gStop=true;ghost.classList.remove('on');laps.forEach(l=>l.classList.remove('auto'))}
+doorsEl.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')stopGhost()});
+new IntersectionObserver(es=>{doorsEl.classList.toggle('play',es[0].isIntersecting);if(es[0].isIntersecting)setTimeout(ghostLoop,600)},{threshold:.2}).observe(doorsEl);
 function renderPortal(i){const d=services[i];$('#pmenu').textContent=d.n;$('#pwt').textContent=d.n.toLowerCase().replace(/[^a-z]+/g,'-')+' — mirash.dev';portal.style.setProperty('--dc',d.c==='#2b2d33'?'#8e949d':d.c);
  const pc=d.proj.map(k=>{const p=projects[k];return '<button type="button" data-p="'+k+'"><small>'+esc(p.kind)+'</small><b>'+esc(p.title)+'</b><span>'+esc(p.line)+'</span></button>'}).join('')+(d.extra||[]).map(x=>'<button type="button" data-x="1" tabindex="-1" style="cursor:default"><small>'+esc(x[2])+'</small><b>'+esc(x[0])+'</b><span>'+esc(x[1])+'</span></button>').join('');
  pbody.innerHTML='<p class="pk pfx" style="--d:.05s">Screen '+String(i+1).padStart(2,'0')+' / 04 · '+esc(d.i)+'</p><h2 class="pfx" id="ptitle" style="--d:.12s">'+esc(d.n)+'</h2><p class="tg pfx" style="--d:.2s">'+esc(d.tg)+'</p><div class="pg3"><div class="pfx" style="--d:.3s"><h4>What I do</h4><ul class="ck">'+d.items.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div><div class="pfx" style="--d:.38s"><h4>Tools I use</h4><div class="rest" style="display:flex;flex-wrap:wrap;gap:8px">'+d.tools.map(n=>'<span class="sk" style="background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.16);color:#f1f0eb">'+icon(n)+esc(n)+'</span>').join('')+'</div></div></div><h4 class="pfx" style="--d:.45s;margin-top:clamp(36px,5vw,60px)">Projects</h4><div class="pprj pfx" style="--d:.5s;margin-top:0">'+pc+'</div>'}
@@ -1479,7 +1502,7 @@ async function leaveDoor(){if(portalBusy||openIdx<0)return;portalBusy=true;const
  portal.classList.remove('in');
  if(!reduce){await wait(250);const a=portal.animate([{clipPath:'inset(0px 0px 0px 0px round 0px 0px 0px 0px)',opacity:1},{clipPath:roomClip(btn),opacity:.4}],{duration:750,easing:'cubic-bezier(.7,0,.2,1)',fill:'forwards'});await a.finished;a.cancel()}
  portal.hidden=true;unlock();btn.setAttribute('aria-expanded','false');btn.focus({preventScroll:true});openIdx=-1;portalBusy=false}
-doorsEl.addEventListener('click',e=>{const b=e.target.closest('.lap');if(b)enterDoor(+b.dataset.i)});
+doorsEl.addEventListener('click',e=>{const b=e.target.closest('.lap');if(b){stopGhost();enterDoor(+b.dataset.i)}});
 $('#pback').addEventListener('click',leaveDoor);$('#pred').addEventListener('click',leaveDoor);
 pbody.addEventListener('click',e=>{const b=e.target.closest('button[data-p]');if(b)openCase(+b.dataset.p)});
 
@@ -1503,7 +1526,7 @@ function drawDust(){const w=cv.clientWidth,h=cv.clientHeight,light=document.body
  for(const p of parts){p.y-=p.v;p.a+=.01;p.x+=Math.sin(p.a)*.18;if(p.y<-5){p.y=h+5;p.x=Math.random()*w}
   const tw=.6+.4*Math.sin(p.a*3);cx.beginPath();cx.arc(p.x,p.y,p.r,0,7);cx.fillStyle=p.acc?'rgba(255,90,31,'+(p.o*tw)+')':(light?'rgba(20,20,24,'+(p.o*tw*.6)+')':'rgba(236,235,230,'+(p.o*tw)+')');cx.fill()}
  if(dustOn)raf=requestAnimationFrame(drawDust)}
-if(!reduce){sizeDust();addEventListener('resize',sizeDust);
+if(!calm){sizeDust();addEventListener('resize',sizeDust);
  new IntersectionObserver(es=>{dustOn=es[0].isIntersecting;cancelAnimationFrame(raf);if(dustOn)drawDust()}).observe($('#experience'))}
 
 /* ---------- scroll: progress, nav, words, timeline ---------- */
@@ -1528,6 +1551,8 @@ document.addEventListener('pointermove',e=>{const c=e.target.closest&&e.target.c
 const toastEl=$('#toast');let tt;
 function toast(m){toastEl.textContent=m;toastEl.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>toastEl.classList.remove('on'),1800)}
 async function copyText(t,label){try{await navigator.clipboard.writeText(t);toast('✓ copied '+label)}catch(e){toast(t)}}
+/* mailto inside a sandboxed preview frame: open via new window, else copy */
+document.addEventListener('click',e=>{const m=e.target.closest('a[href^="mailto:"],a[href^="tel:"]');if(!m)return;let framed=false;try{framed=window.top!==window}catch(_){framed=true}if(!framed)return;e.preventDefault();let w=null;try{w=window.open(m.href,'_blank')}catch(_){}if(!w){const v=m.href.replace(/^(mailto|tel):/,'');copyText(v,v.includes('@')?'email':'phone number')}});
 document.addEventListener('click',e=>{const b=e.target.closest('.copy');if(!b)return;copyText(b.dataset.copy,b.dataset.copy.includes('@')?'email':'phone number')});
 
 /* ---------- view modes: wire / code / live ---------- */
