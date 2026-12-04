@@ -1610,6 +1610,7 @@ document.addEventListener('mousemove',e=>{if(mode!=='code')return;const t=e.targ
 const pal=$('#pal'),pin=$('#pinput'),plist=$('#plist');let pi=0,pitems=[],lastFocus=null;
 const go=h=>()=>document.querySelector(h).scrollIntoView({behavior:reduce?'auto':'smooth'});
 const cmds=[
+ ['Ask AI about Mirash','chat assistant',()=>window.mcOpen&&window.mcOpen()],
  ['Go to How I work','#process',go('#process')],['Go to Services (doors)','#services',go('#services')],['Go to About','#about',go('#about')],['Go to Experience','#experience',go('#experience')],['Go to Projects','#projects',go('#projects')],['Go to Skills','#skills',go('#skills')],['Go to Certifications','#certifications',go('#education')],['Go to Contact','#contact',go('#contact')],
  ['Download resume','pdf',()=>window.open('resume.pdf','_blank','noopener')],
  ['Copy email address','mirash17140@gmail.com',()=>copyText('mirash17140@gmail.com','email')],
@@ -1648,5 +1649,239 @@ document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!csEl.hidd
 })();
 }
 </script>
+
+<!-- ===== Portfolio chat assistant ===== -->
+<style>
+.mc-dock{position:fixed;right:22px;bottom:22px;z-index:58;display:flex;align-items:center;gap:12px;flex-direction:row-reverse}
+.mc-ava{position:relative;width:60px;height:60px;border-radius:50%;padding:0;border:2px solid var(--acc);background:var(--panel);cursor:pointer;flex:none;box-shadow:0 10px 30px rgba(0,0,0,.4);transition:transform .45s var(--ease)}
+.mc-ava:hover{transform:translateY(-3px) rotate(-4deg)}
+.mc-ava img{width:100%;height:100%;border-radius:50%;object-fit:cover;object-position:50% 18%}
+.mc-ava::before{content:"";position:absolute;inset:-7px;border-radius:50%;border:1.5px solid var(--acc);opacity:0;animation:mcRing 2.8s var(--ease) infinite}
+@keyframes mcRing{0%{opacity:.7;transform:scale(.85)}100%{opacity:0;transform:scale(1.25)}}
+.mc-on{position:absolute;right:1px;bottom:3px;width:14px;height:14px;border-radius:50%;background:var(--ok);border:2.5px solid var(--bg)}
+.mc-ava[aria-expanded="true"]::before{animation:none}
+.mc-pill{display:flex;align-items:center;height:44px;padding:0 16px;border-radius:999px;background:var(--panel);border:1px solid var(--line);color:var(--ink);font:500 13.5px var(--mono);cursor:pointer;box-shadow:0 10px 30px rgba(0,0,0,.3);white-space:nowrap;transition:border-color .3s,opacity .3s,transform .4s var(--ease)}
+.mc-pill:hover{border-color:var(--acc)}
+.mc-pill b{color:var(--acc);margin-right:8px}
+.mc-pill .cur{display:inline-block;width:8px;height:16px;background:var(--acc);margin-left:2px;animation:mcBlink 1s steps(1) infinite}
+@keyframes mcBlink{50%{opacity:0}}
+.mc-dock.open .mc-pill{opacity:0;transform:translateX(10px);pointer-events:none}
+.mc-nudge{position:fixed;right:22px;bottom:96px;z-index:58;max-width:260px;padding:12px 34px 12px 14px;border-radius:14px 14px 4px 14px;background:var(--ink);color:var(--bg);font:500 14.5px/1.45 "Archivo",system-ui,sans-serif;box-shadow:0 14px 40px rgba(0,0,0,.4);cursor:pointer;animation:mcPop .5s var(--ease)}
+.mc-nudge small{display:block;font:600 11px var(--mono);opacity:.6;margin-bottom:3px}
+.mc-nudge button{position:absolute;top:6px;right:6px;width:24px;height:24px;border:0;background:none;color:inherit;opacity:.55;cursor:pointer;font-size:16px}
+@keyframes mcPop{from{opacity:0;transform:translateY(10px) scale(.92)}}
+.mc-panel{position:fixed;right:22px;bottom:96px;z-index:59;width:min(390px,calc(100vw - 28px));height:min(580px,calc(100vh - 130px));display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.45);transform-origin:100% 100%;animation:mcIn .45s var(--ease)}
+@keyframes mcIn{from{opacity:0;transform:translateY(14px) scale(.96)}}
+.mc-top{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--panel2);border-bottom:1px solid var(--line)}
+.mc-top img{width:36px;height:36px;border-radius:50%;object-fit:cover;object-position:50% 18%;border:1.5px solid var(--acc)}
+.mc-top div{flex:1;line-height:1.25}
+.mc-top strong{display:block;font-size:14.5px}
+.mc-top em{font:500 11.5px var(--mono);font-style:normal;color:var(--ok)}
+.mc-top em::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--ok);margin-right:6px}
+.mc-top button{background:none;border:0;color:var(--mute);font:600 18px var(--mono);cursor:pointer;width:34px;height:34px;border-radius:8px}
+.mc-top button:hover{background:var(--line);color:var(--ink)}
+.mc-log{flex:1;overflow-y:auto;padding:16px 14px;display:flex;flex-direction:column;gap:10px;font-size:15px;line-height:1.5}
+.mc-msg{max-width:88%;padding:10px 13px;border-radius:12px;white-space:pre-wrap;word-wrap:break-word}
+.mc-msg.bot{align-self:flex-start;background:var(--panel2);border:1px solid var(--line);border-bottom-left-radius:4px}
+.mc-msg.user{align-self:flex-end;background:var(--acc);color:#fff;border-bottom-right-radius:4px;font-family:var(--mono);font-size:14px}
+.mc-msg a{color:var(--acc);text-decoration:underline}
+.mc-msg .tcur{display:inline-block;width:7px;height:14px;background:var(--acc);vertical-align:-2px;margin-left:2px;animation:mcBlink 1s steps(1) infinite}
+.mc-acts{align-self:flex-start;display:flex;flex-wrap:wrap;gap:6px;max-width:92%;animation:mcPop .4s var(--ease)}
+.mc-acts a,.mc-acts button{display:inline-flex;align-items:center;gap:6px;font:600 12.5px var(--mono);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 10px;text-decoration:none;cursor:pointer}
+.mc-acts a:hover,.mc-acts button:hover{border-color:var(--acc);color:var(--acc)}
+.mc-typing{display:inline-flex;gap:4px;padding:4px 0}.mc-typing b{width:6px;height:6px;border-radius:50%;background:var(--mute);animation:mcDot 1s infinite}
+.mc-typing b:nth-child(2){animation-delay:.15s}.mc-typing b:nth-child(3){animation-delay:.3s}
+@keyframes mcDot{50%{opacity:.25;transform:translateY(-2px)}}
+.mc-chips{display:flex;flex-wrap:wrap;gap:6px;padding:8px 12px;border-top:1px solid var(--line)}
+.mc-chips button{font:600 12.5px var(--mono);color:var(--ink);background:none;border:1px solid var(--line);border-radius:999px;padding:6px 11px;cursor:pointer}
+.mc-chips button i{font-style:normal;color:var(--acc)}
+.mc-chips button:hover{border-color:var(--acc)}
+.mc-form{display:flex;gap:8px;padding:8px 10px;border-top:1px solid var(--line);background:var(--panel2)}
+.mc-form span{font:700 15px var(--mono);color:var(--acc);align-self:center;padding-left:4px}
+.mc-form input{flex:1;background:none;border:0;outline:0;color:var(--ink);font:400 16px var(--mono);min-height:40px}
+.mc-form button{background:var(--acc);border:0;color:#fff;border-radius:8px;padding:0 14px;font:600 13px var(--mono);cursor:pointer}
+.mc-form button:disabled{opacity:.5;cursor:default}
+@media (max-width:560px){.mc-pill{display:none}.mc-dock{right:14px;bottom:14px}.mc-ava{width:56px;height:56px}.mc-panel{right:10px;bottom:82px;width:calc(100vw - 20px);height:calc(100vh - 100px);height:calc(100dvh - 100px)}.mc-nudge{right:14px;bottom:84px}}
+@media (prefers-reduced-motion:reduce){.mc-panel,.mc-nudge,.mc-acts,.mc-ava::before,.mc-pill .cur,.mc-typing b{animation:none}}
+</style>
+
+<div class="mc-dock" id="mcDock">
+  <button class="mc-ava" id="mcAva" aria-expanded="false" aria-controls="mcPanel" aria-label="Chat with Mirash's assistant"><img alt="" id="mcAvaImg"><span class="mc-on"></span></button>
+  <button class="mc-pill" id="mcPill" tabindex="-1" aria-hidden="true"><b>&gt;</b><span id="mcType"></span><span class="cur"></span></button>
+</div>
+<div class="mc-nudge" id="mcNudge" hidden><small>mirash.ai</small><span id="mcNudgeText"></span><button type="button" id="mcNudgeX" aria-label="Dismiss">×</button></div>
+
+<div class="mc-panel" id="mcPanel" role="dialog" aria-label="Chat with Mirash's assistant" hidden>
+  <div class="mc-top"><img alt="" id="mcTopImg"><div><strong>Mirash's AI assistant</strong><em>online · replies instantly</em></div><button id="mcClose" aria-label="Close chat">×</button></div>
+  <div class="mc-log" id="mcLog" aria-live="polite"></div>
+  <div class="mc-chips" id="mcChips"></div>
+  <form class="mc-form" id="mcForm" autocomplete="off">
+    <span>&gt;</span>
+    <input id="mcInput" maxlength="500" placeholder="Ask anything about Mirash…" aria-label="Your question">
+    <button id="mcSend" type="submit">Send</button>
+  </form>
+</div>
+
+<script>
+(function(){
+  const API = "https://mirash-chat.mirash17140.workers.dev";
+  const EMAIL = "mirash17140@gmail.com", WA = "917510222077";
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const $ = id => document.getElementById(id);
+  const dock=$("mcDock"), ava=$("mcAva"), pill=$("mcPill"), typeEl=$("mcType"), panel=$("mcPanel"), log=$("mcLog"),
+        form=$("mcForm"), input=$("mcInput"), send=$("mcSend"), chips=$("mcChips"), nudge=$("mcNudge"), nudgeText=$("mcNudgeText");
+  const history = [];
+  let busy=false, started=false, nudgeQ=null, nudgeTimer=null;
+
+  // Reuse the portrait already on the page (no extra download)
+  const photo = document.querySelector('img[alt="Portrait of Mirash T"]');
+  if(photo){ $("mcAvaImg").src = photo.src; $("mcTopImg").src = photo.src; }
+
+  /* ---- 1. typewriter prompt on the launcher ---- */
+  const prompts = ["ask me anything about Mirash","is he available to join?","what has he built?","what's his tech stack?","how do I hire him?"];
+  if(reduce){ typeEl.textContent = prompts[0]; }
+  else (async function loop(){
+    const wait = ms => new Promise(r=>setTimeout(r,ms));
+    for(let i=0;;i=(i+1)%prompts.length){
+      const p = prompts[i];
+      for(let c=1;c<=p.length;c++){ typeEl.textContent=p.slice(0,c); await wait(45+Math.random()*40); }
+      await wait(2200);
+      for(let c=p.length;c>=0;c--){ typeEl.textContent=p.slice(0,c); await wait(18); }
+      await wait(350);
+    }
+  })();
+
+  /* ---- backup answers when the AI is unavailable ---- */
+  const FAQ = [
+    {k:["salary","ctc","pay","package","lpa","expect"], a:"For salary, please reach Mirash directly by email or WhatsApp. He's an immediate joiner."},
+    {k:["available","join","notice","start","remote","relocat","location","where","hybrid","based"], a:"Mirash is an immediate joiner, based in Kannur, Kerala. He's open to remote (any timezone), hybrid, or on-site roles in Bengaluru, Chennai, Coimbatore and Kerala."},
+    {k:["skill","stack","tech","know","php","react","wordpress","node","mysql"], a:"Core stack: PHP, WordPress, React, MySQL, JavaScript and REST APIs. Also CodeIgniter, ACF, Node.js, Express, Playwright, Selenium, Lighthouse and Figma, plus AI tools like Cursor and Claude Code."},
+    {k:["experience","sapaad","webworld","company","years","work"], a:"3+ years across 2 companies.\n• Sapaad, Web Developer (Aug 2025 – now): multilingual WordPress SaaS site, custom PHP theme, Playwright testing, site-monitoring plugin.\n• Webworld IT Solutions, Software Developer (Jun 2024 – Jul 2025): CodeIgniter, React, MySQL; food delivery backend, hotel booking and e-commerce projects."},
+    {k:["project","portfolio","built","build","app","made"], a:"Highlights: a hospitality job portal (React, Node, WhatsApp), a hotel booking system (CodeIgniter), a local marketplace, a car buy/sell site, cargo tracking, and a food delivery API."},
+    {k:["contact","email","phone","whatsapp","call","reach","hire","linkedin"], a:"The quickest way is WhatsApp (+91 75102 22077) or email (mirash17140@gmail.com). He usually replies the same day."},
+    {k:["resume","cv"], a:"Here's his resume, one click below."},
+    {k:["education","degree","college","study"], a:"B.Sc Computer Science, College of Applied Sciences, Neruvambram (2020–2023)."},
+    {k:["certif","course","aws"], a:"Certifications include AWS Solutions Architect Associate (GeeksforGeeks course), React JS, MLOps for Generative AI, Generative AI Apps on Google Cloud, plus ML and DevOps internships."}
+  ];
+  const fallback = q => { const s=q.toLowerCase(); const h=FAQ.find(f=>f.k.some(k=>s.includes(k))); return h ? h.a : "I don't have that detail, but Mirash can answer it directly. Reach him below."; };
+
+  /* ---- 3. action buttons under replies ---- */
+  const goTo = sel => { const el=document.querySelector(sel); if(!el) return; if(innerWidth<560) close(); el.scrollIntoView({behavior:reduce?"auto":"smooth"}); };
+  const ACT = {
+    wa:   ()=>`<a href="https://wa.me/${WA}?text=${encodeURIComponent("Hi Mirash, I saw your portfolio and would like to talk about an opportunity.")}" target="_blank" rel="noopener">💬 WhatsApp</a>`,
+    mail: ()=>`<a href="mailto:${EMAIL}?subject=${encodeURIComponent("Opportunity for Mirash")}">📧 Email</a>`,
+    cv:   ()=>`<a href="resume.pdf" target="_blank" rel="noopener">📄 Resume</a>`,
+    proj: ()=>`<button type="button" data-go="#projects">↓ See projects</button>`,
+    exp:  ()=>`<button type="button" data-go="#experience">↓ Experience</button>`,
+    sk:   ()=>`<button type="button" data-go="#skills">↓ Toolkit</button>`,
+    li:   ()=>`<a href="https://www.linkedin.com/in/mirash-t-862a6925a/" target="_blank" rel="noopener">in LinkedIn</a>`
+  };
+  function pickActs(q, r){
+    const s=(q+" "+r).toLowerCase(), out=new Set();
+    if(/project|built|portfolio|app/.test(s)) out.add("proj");
+    if(/experience|sapaad|webworld|years/.test(s)) out.add("exp");
+    if(/skill|stack|tech|toolkit/.test(s)) out.add("sk");
+    if(/resume|cv/.test(s)) out.add("cv");
+    if(/hire|contact|email|whatsapp|phone|salary|available|join|reach|interview|don't have/.test(s)){ out.add("wa"); out.add("mail"); }
+    if(!out.size) { out.add("cv"); out.add("wa"); }
+    return [...out].slice(0,3);
+  }
+
+  const esc = t => t.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const fmt = t => esc(t)
+    .replace(/(https?:\/\/[^\s)]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>')
+    .replace(/([\w.+-]+@[\w-]+\.[\w.]+)/g,'<a href="mailto:$1">$1</a>')
+    .replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>');
+
+  function bubble(role, html){
+    const d=document.createElement("div"); d.className="mc-msg "+role; d.innerHTML=html;
+    log.appendChild(d); log.scrollTop=log.scrollHeight; return d;
+  }
+  // terminal-style typing of the reply
+  function typeOut(el, text){
+    return new Promise(res=>{
+      if(reduce){ el.innerHTML=fmt(text); return res(); }
+      const step = Math.max(1, Math.ceil(text.length/90)); let i=0;
+      (function tick(){
+        i=Math.min(text.length,i+step);
+        el.innerHTML = esc(text.slice(0,i)) + (i<text.length?'<span class="tcur"></span>':'');
+        log.scrollTop=log.scrollHeight;
+        if(i<text.length) setTimeout(tick,14); else { el.innerHTML=fmt(text); res(); }
+      })();
+    });
+  }
+
+  async function ask(q, shown){
+    q=q.trim(); if(!q||busy) return;
+    busy=true; send.disabled=true;
+    bubble("user", esc(shown||q)); history.push({role:"user",text:q});
+    const t=bubble("bot",'<span class="mc-typing"><b></b><b></b><b></b></span>');
+    let reply;
+    try{
+      const ctrl=new AbortController(), timer=setTimeout(()=>ctrl.abort(),15000);
+      const r=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:history.slice(-6)}),signal:ctrl.signal});
+      clearTimeout(timer); const j=await r.json();
+      reply = r.ok && j.reply ? j.reply.trim() : fallback(q);
+    }catch(e){ reply=fallback(q); }
+    history.push({role:"bot",text:reply});
+    await typeOut(t, reply);
+    const acts=pickActs(q,reply);
+    const a=document.createElement("div"); a.className="mc-acts"; a.innerHTML=acts.map(k=>ACT[k]()).join("");
+    log.appendChild(a); log.scrollTop=log.scrollHeight;
+    busy=false; send.disabled=false; if(innerWidth>=560) input.focus();
+  }
+
+  log.addEventListener("click", e=>{ const b=e.target.closest("[data-go]"); if(b) goTo(b.dataset.go); });
+
+  const CMDS=[["skills","What is his tech stack and skills?"],["projects","What projects has he built?"],["experience","Tell me about his work experience"],["hire","Is he available, and how do I hire him?"]];
+
+  function open(prefill){
+    hideNudge();
+    panel.hidden=false; dock.classList.add("open"); ava.setAttribute("aria-expanded","true");
+    if(!started){
+      started=true;
+      bubble("bot", fmt("Hi! 👋 I'm Mirash's AI assistant. Ask me anything about his skills, projects, experience or availability. Or tap a command below."));
+      CMDS.forEach(([c,q])=>{ const b=document.createElement("button"); b.type="button"; b.innerHTML="<i>$</i> "+c; b.onclick=()=>ask(q,"$ "+c); chips.appendChild(b); });
+    }
+    if(prefill) ask(prefill);
+    else if(innerWidth>=560) setTimeout(()=>input.focus(),50);
+  }
+  function close(){ panel.hidden=true; dock.classList.remove("open"); ava.setAttribute("aria-expanded","false"); }
+  window.mcOpen = open;
+
+  ava.addEventListener("click", ()=> panel.hidden ? open() : close());
+  pill.addEventListener("click", ()=> open());
+  $("mcClose").addEventListener("click", ()=>{ close(); ava.focus(); });
+  document.addEventListener("keydown", e=>{ if(e.key==="Escape" && !panel.hidden){ close(); ava.focus(); } });
+  form.addEventListener("submit", e=>{ e.preventDefault(); const q=input.value; input.value=""; ask(q); });
+
+  /* ---- 2. context-aware nudges (each shows once per visit) ---- */
+  const seen = (()=>{ try{ return JSON.parse(sessionStorage.getItem("mcSeen")||"{}"); }catch(e){ return {}; } })();
+  const mark = k => { seen[k]=1; try{ sessionStorage.setItem("mcSeen",JSON.stringify(seen)); }catch(e){} };
+  function showNudge(key, text, q){
+    if(seen[key] || !panel.hidden || started) return;
+    mark(key); nudgeText.textContent=text; nudgeQ=q; nudge.hidden=false;
+    clearTimeout(nudgeTimer); nudgeTimer=setTimeout(hideNudge, 7000);
+  }
+  function hideNudge(){ nudge.hidden=true; clearTimeout(nudgeTimer); }
+  nudge.addEventListener("click", e=>{ if(e.target.id==="mcNudgeX"){ hideNudge(); return; } open(nudgeQ); });
+
+  const NUDGES={
+    experience:["Curious what he built at Sapaad? Ask me 👀","What did he build at Sapaad and Webworld?"],
+    projects:["Want the tech behind these projects? Ask me.","What tech did he use in his projects?"],
+    skills:["Need a specific skill? Ask if he knows it.",null],
+    contact:["Hiring? Get his WhatsApp in one tap 💬","How do I hire him?"]
+  };
+  if("IntersectionObserver" in window){
+    const io=new IntersectionObserver(es=>es.forEach(en=>{
+      if(en.isIntersecting){ const n=NUDGES[en.target.id]; if(n) showNudge(en.target.id,n[0],n[1]); }
+    }),{rootMargin:"-45% 0px -45% 0px"});
+    Object.keys(NUDGES).forEach(id=>{ const el=$(id); if(el) io.observe(el); });
+  }
+  setTimeout(()=>showNudge("hello","Hi 👋 Hiring? Ask me anything about Mirash.",null), 6000);
+})();
+</script>
+<!-- ===== /Portfolio chat assistant ===== -->
+
 </body>
 </html>
